@@ -16,8 +16,14 @@ const request = async (path, options = {}) => {
   if (response.status === 204) return null;
   const text = await response.text();
   let data = {};
-  try { data = text ? JSON.parse(text) : {}; } catch { /* Use the readable fallback below for non-JSON responses. */ }
-  if (!response.ok) {
+  let isJson = false;
+  try {
+    data = text ? JSON.parse(text) : {};
+    isJson = true;
+  } catch {
+    // A SPA fallback can return index.html with HTTP 200 when an API route is missing.
+  }
+  if (!response.ok || !isJson) {
     throw new Error(data.message || "Backend tidak merespons. Pastikan `npm run server` sedang berjalan, lalu muat ulang halaman.");
   }
   return data;
