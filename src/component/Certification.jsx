@@ -1,25 +1,8 @@
-import {
-  Bot,
-  Brain,
-  Code,
-  Database,
-  Briefcase,
-  Globe,
-  Languages,
-  Server,
-} from "lucide-react";
-
-const CERTIFICATION_ICONS = {
-  software: Code,
-  javascript: Globe,
-  ai: Bot,
-  agent: Brain,
-  web: Globe,
-  backend: Server,
-  english: Languages,
-  Database: Database,
-  briefcase: Briefcase,
-};
+import { useEffect, useState } from "react";
+import { BadgeCheck, CalendarDays, ExternalLink } from "lucide-react";
+import { api } from "../lib/api.js";
+import { getContentIcon, getContentIconLabel } from "../lib/contentIcons.jsx";
+import { toDisplayImageUrl } from "../lib/urlHelpers.js";
 
 const Certifications = [
   {
@@ -216,80 +199,54 @@ const Certifications = [
 ];
 
 export const Certification = () => {
+  const [certifications, setCertifications] = useState(Certifications);
+  const [showAll, setShowAll] = useState(false);
+  useEffect(() => { api.get("/certifications").then(setCertifications).catch(() => {}); }, []);
+  const visibleCertifications = showAll ? certifications : certifications.slice(0, 6);
   return (
-    <section id="certifications" className="relative px-4 py-24">
-      <div className="container max-w-5xl mx-auto">
-        <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">
-          My Certifications
-        </h2>
-        <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
-          <span className="text-primary font-semibold">Showcasing</span> a
-          selection of certifications that demonstrate my commitment to
-          continuous learning and professional development in the field of
-          software engineering, data analysis, AI, and more.
-        </p>
+    <section id="certifications" className="relative px-4 py-28">
+      <div className="container max-w-6xl mx-auto">
+        <div className="mb-14 text-center"><p className="section-kicker">Continuous learning</p><h2 className="mt-4 text-4xl font-bold tracking-tight md:text-5xl">Credentials that broaden perspective.</h2><p className="mx-auto mt-5 max-w-2xl leading-7 text-muted-foreground">Learning milestones across research, data analysis, productivity, communication, AI, and software fundamentals.</p></div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {Certifications.map((certification, key) => {
-            const Icon = CERTIFICATION_ICONS[certification.icon] ?? Briefcase;
+          {visibleCertifications.map((certification, key) => {
+            const Icon = getContentIcon(certification.icon, "award");
+            const credentialUrl = String(certification.url || certification.Url || "").trim();
+            const hasCredentialUrl = /^https?:\/\//i.test(credentialUrl);
+            const issuer = certification.name.split(" - ").at(-1)?.trim();
 
             return (
-              <div
-                key={key}
-                className="group bg-card rounded-lg shadow-xs overflow-hidden card-hover"
+              <article
+                key={certification.id ?? key}
+                className="credential-card surface-card group relative flex min-h-[34rem] flex-col overflow-hidden rounded-[1.75rem] p-5 text-left transition-all duration-500 hover:-translate-y-2 hover:border-primary/40 sm:p-6"
               >
-                <div className="overflow-hidden h-48">
-                  <img
-                    src={certification.image}
-                    alt={certification.name}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
+                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-fuchsia-400 to-cyan-400" />
+                <div className="flex items-start justify-between gap-4 pt-2">
+                  <div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15 transition-transform duration-500 group-hover:rotate-6"><Icon size={20} /></span><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-primary">Credential</p><p className="mt-0.5 max-w-40 truncate text-sm font-semibold">{issuer}</p></div></div>
+                  <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-emerald-600 dark:text-emerald-400"><BadgeCheck size={13} /> Earned</span>
                 </div>
 
-                <div className="p-6">
-                  <div className="flex flex-wrap items-center gap-2 mb-4">
-                    {certification.tags.map((tag, index) => (
-                      <span
-                        key={index}
-                        className="text-xs bg-secondary border font-semimedium text-white px-2 py-1 rounded-full"
-                      >
-                        {tag}
-                      </span>
-                    ))}
+                <div className="relative mt-5 overflow-hidden rounded-2xl border border-border bg-secondary/35 p-2.5">
+                  <div className="aspect-[16/10] overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm transition-transform duration-500 ease-out group-hover:-rotate-1 group-hover:scale-[1.025]">
+                    <img src={toDisplayImageUrl(certification.image)} alt={certification.name} loading="lazy" className="h-full w-full object-cover" />
                   </div>
-                  <h3 className="text-lg font-semibold mb-1">
-                    {certification.name}
-                  </h3>
-                  <p className="text-muted-foreground text-sm mb-3">
-                    {certification.description}
-                  </p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">
-                      {certification.Date}
-                    </span>
-                    <a
-                      href={certification.Url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary hover:underline"
-                    >
-                      View Project
-                    </a>
-                  </div>
+                  <span className="absolute bottom-5 right-5 grid h-11 w-11 place-items-center rounded-full border-4 border-card bg-primary text-primary-foreground shadow-lg transition-transform duration-500 group-hover:rotate-12"><BadgeCheck size={19} /></span>
+                </div>
 
-                  <div className="mt-4 flex items-center gap-2 text-sm text-primary/90">
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-primary/30 bg-primary/10">
-                      <Icon size={16} aria-hidden="true" />
-                    </span>
-                    <span className="font-medium">
-                      {certification.iconLabel}
-                    </span>
+                <div className="flex flex-1 flex-col pt-6">
+                  <div className="flex items-center justify-between gap-3 text-xs"><span className="font-semibold text-primary">{certification.iconLabel || getContentIconLabel(certification.icon)}</span><span className="flex items-center gap-1.5 text-muted-foreground"><CalendarDays size={13} />{certification.date || certification.Date}</span></div>
+                  <h3 className="mt-3 text-xl font-semibold leading-snug tracking-tight">{certification.name}</h3>
+                  <p className="mt-3 line-clamp-2 text-sm leading-6 text-muted-foreground">{certification.description}</p>
+                  <div className="mt-4 flex flex-wrap gap-1.5">{(certification.tags || []).slice(0, 3).map((tag, index) => <span key={index} className="rounded-md bg-secondary/65 px-2 py-1 text-[10px] font-semibold text-secondary-foreground">{tag}</span>)}{(certification.tags || []).length > 3 && <span className="px-1 py-1 text-[10px] font-semibold text-muted-foreground">+{certification.tags.length - 3}</span>}</div>
+                  <div className="credential-divider mt-auto pt-5">
+                    {hasCredentialUrl ? <a href={credentialUrl} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-between text-sm font-semibold text-primary"><span>View credential</span><span className="grid h-9 w-9 place-items-center rounded-xl border border-primary/20 bg-primary/10 transition-all group-hover:bg-primary group-hover:text-primary-foreground"><ExternalLink size={15} /></span></a> : <div className="flex items-center justify-between text-sm"><span className="text-muted-foreground">Credential preview</span><span className="grid h-9 w-9 place-items-center rounded-xl border border-border text-muted-foreground"><BadgeCheck size={16} /></span></div>}
                   </div>
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
+        {certifications.length > 6 && <div className="mt-10 text-center"><button type="button" onClick={() => setShowAll((value) => !value)} className="rounded-full border border-primary/40 px-6 py-3 font-medium text-primary transition-all hover:bg-primary hover:text-primary-foreground">{showAll ? "Show fewer credentials" : `View all ${certifications.length} credentials`}</button></div>}
       </div>
     </section>
   );

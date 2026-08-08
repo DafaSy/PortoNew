@@ -8,12 +8,14 @@ import { Project } from "../component/Project.jsx";
 import { Certification } from "../component/Certification.jsx";
 import { Contact } from "../component/Contact.jsx";
 import { Footer } from "../component/Footer.jsx";
+import { CreativeMarquee, PageEffects } from "../component/PageEffects.jsx";
 
 
 export const Home = () => {
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
+    <div className="portfolio-shell min-h-screen text-foreground overflow-x-hidden">
       {/* Theme */}
+      <PageEffects />
       <ThemeToggle/>
        {/* Background */}
         <StarBackground />
@@ -21,6 +23,7 @@ export const Home = () => {
         <Navbar />
          {/* Main */}
          <Hero />
+          <CreativeMarquee />
           <About />
           <Skills />
           <Project />

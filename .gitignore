@@ -11,6 +11,10 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+data/*.db
+public/uploads/
+supabase/.temp/
 
 # Editor directories and files
 .vscode/*
