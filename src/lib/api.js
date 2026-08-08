@@ -24,7 +24,7 @@ const request = async (path, options = {}) => {
     // A SPA fallback can return index.html with HTTP 200 when an API route is missing.
   }
   if (!response.ok || !isJson) {
-    throw new Error(data.message || "Backend tidak merespons. Pastikan `npm run server` sedang berjalan, lalu muat ulang halaman.");
+    throw new Error(data.message || "Backend portfolio tidak merespons. Muat ulang halaman atau periksa deployment API.");
   }
   return data;
 };
